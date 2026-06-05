@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SURGIMAN — Cirugía | Precisión | Mentalidad</title>
+<meta name="description" content="Simuladores quirúrgicos y educación médica para residentes, internos y estudiantes de medicina en Ecuador. Fundado por el Dr. Gian Manrique.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0D1B2A;
+    --navy-mid: #122233;
+    --navy-light: #1a2f45;
+    --green: #00A878;
+    --green-dark: #008a62;
+    --cyan: #00C9D4;
+    --white: #ffffff;
+    --off-white: #e8edf2;
+    --muted: #7a9ab8;
+    --border: rgba(255,255,255,0.08);
+    --gradient-accent: linear-gradient(135deg, #00bfff 0%, #00A878 30%, #f97316 65%, #ec4899 100%);
+    --gradient-accent-2: linear-gradient(90deg, #00bfff, #00A878, #f97316, #ec4899);
+    --font: 'Outfit', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font);
+    background: var(--navy);
+    color: var(--white);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--navy); }
+  ::-webkit-scrollbar-thumb { background: var(--green); border-radius: 2px; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 0 clamp(1.5rem, 5vw, 5rem);
+    height: 72px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(13,27,42,0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    transition: background 0.3s;
+  }
+  .nav-logo {
+    display: flex; align-items: center; gap: 10px;
+    text-decoration: none;
+  }
+  .nav-logo-icon {
+    width: 36px; height: 36px;
+    background: var(--gradient-accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 1rem; color: white;
+    letter-spacing: -1px;
+  }
+  .nav-logo-text {
+    font-size: 1.125rem; font-weight: 800; letter-spacing: 0.12em;
+    color: var(--white);
+  }
+  .nav-links {
+    display: flex; align-items: center; gap: 2.5rem;
+    list-style: none;
+  }
+  .nav-links a {
+    font-size: 0.8rem; font-weight: 500; letter-spacing: 0.08em;
+    color: var(--muted); text-decoration: none; text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-cta {
+    background: var(--green); color: var(--white);
+    padding: 0.55rem 1.4rem; border-radius: 6px;
+    font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em;
+    text-decoration: none; text-transform: uppercase;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .nav-cta:hover { background: var(--green-dark); }
+  .nav-cta:active { transform: scale(0.97); }
+  .nav-hamburger {
+    display: none; flex-direction: column; gap: 5px; cursor: pointer;
+    background: none; border: none; padding: 4px;
+  }
+  .nav-hamburger span {
+    display: block; width: 24px; height: 2px;
+    background: var(--white); border-radius: 1px;
+    transition: all 0.3s;
+  }
+  .nav-hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .nav-hamburger.open span:nth-child(2) { opacity: 0; }
+  .nav-hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  .mobile-menu {
+    display: none; position: fixed; top: 72px; left: 0; right: 0; z-index: 99;
+    background: rgba(13,27,42,0.98); backdrop-filter: blur(20px);
+    padding: 2rem clamp(1.5rem,5vw,5rem);
+    border-bottom: 1px solid var(--border);
+    flex-direction: column; gap: 1.5rem;
+  }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a {
+    font-size: 1rem; font-weight: 500; color: var(--muted);
+    text-decoration: none; text-transform: uppercase; letter-spacing: 0.08em;
+    transition: color 0.2s;
+  }
+  .mobile-menu a:hover { color: var(--white); }
+  .mobile-menu .nav-cta { width: fit-content; }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100dvh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 0 clamp(1.5rem, 5vw, 5rem);
+    padding-top: 72px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,168,120,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,168,120,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  .hero-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    animation: float 8s ease-in-out infinite;
+  }
+  .hero-orb-1 {
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(0,168,120,0.15) 0%, transparent 70%);
+    top: -100px; right: -100px;
+    animation-delay: 0s;
+  }
+  .hero-orb-2 {
+    width: 350px; height: 350px;
+    background: radial-gradient(circle, rgba(0,191,255,0.1) 0%, transparent 70%);
+    bottom: 0; right: 200px;
+    animation-delay: -3s;
+  }
+  .hero-orb-3 {
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(249,115,22,0.08) 0%, transparent 70%);
+    top: 40%; left: 30%;
+    animation-delay: -5s;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-30px); }
+  }
+  .hero-content { position: relative; z-index: 1; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(0,168,120,0.1);
+    border: 1px solid rgba(0,168,120,0.3);
+    border-radius: 100px;
+    padding: 0.35rem 1rem;
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em;
+    color: var(--green);
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+  }
+  .hero-badge span.dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--green);
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+  }
+  .hero-eyebrow {
+    font-size: 0.75rem; font-weight: 500; letter-spacing: 0.15em;
+    color: var(--muted); text-transform: uppercase;
+    font-family: var(--mono);
+    margin-bottom: 1rem;
+  }
+  .hero-title {
+    font-size: clamp(3rem, 5.5vw, 6rem);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+  }
+  .hero-title .line-green { color: var(--green); }
+  .hero-tagline {
+    font-size: clamp(0.9rem, 1.2vw, 1rem);
+    font-weight: 400;
+    color: var(--muted);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 1.75rem;
+    font-family: var(--mono);
+  }
+  .hero-tagline span { color: var(--white); font-weight: 600; }
+  .hero-description {
+    font-size: clamp(0.95rem, 1.2vw, 1.1rem);
+    color: var(--off-white);
+    line-height: 1.7;
+    max-width: 50ch;
+    margin-bottom: 2.5rem;
+    opacity: 0.85;
+  }
+  .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--green); color: var(--white);
+    padding: 0.85rem 2rem; border-radius: 8px;
+    font-size: 0.9rem; font-weight: 700; letter-spacing: 0.05em;
+    text-decoration: none; text-transform: uppercase;
+    transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+    box-shadow: 0 0 0 rgba(0,168,120,0);
+  }
+  .btn-primary:hover {
+    background: var(--green-dark);
+    box-shadow: 0 8px 24px rgba(0,168,120,0.35);
+    transform: translateY(-1px);
+  }
+  .btn-primary:active { transform: scale(0.97); }
+  .btn-secondary {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: transparent; color: var(--white);
+    padding: 0.85rem 2rem; border-radius: 8px;
+    font-size: 0.9rem; font-weight: 600; letter-spacing: 0.05em;
+    text-decoration: none; text-transform: uppercase;
+    border: 1px solid rgba(255,255,255,0.2);
+    transition: border-color 0.2s, background 0.2s, transform 0.1s;
+  }
+  .btn-secondary:hover {
+    border-color: rgba(255,255,255,0.5);
+    background: rgba(255,255,255,0.05);
+    transform: translateY(-1px);
+  }
+  .btn-secondary:active { transform: scale(0.97); }
+  .btn-arrow {
+    transition: transform 0.2s;
+  }
+  .btn-primary:hover .btn-arrow,
+  .btn-secondary:hover .btn-arrow { transform: translateX(4px); }
+
+  /* Hero visual */
+  .hero-visual {
+    position: relative; z-index: 1;
+    display: flex; justify-content: flex-end; align-items: center;
+    padding-left: 4rem;
+  }
+  .hero-device {
+    position: relative;
+    width: 100%;
+    max-width: 500px;
+  }
+  .hero-card-main {
+    background: rgba(18,34,51,0.9);
+    border: 1px solid rgba(0,168,120,0.2);
+    border-radius: 20px;
+    padding: 2.5rem;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 40px 80px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.06);
+  }
+  .hero-card-label {
+    font-size: 0.65rem; font-weight: 600; letter-spacing: 0.15em;
+    color: var(--green); text-transform: uppercase;
+    font-family: var(--mono);
+    margin-bottom: 1.2rem;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .hero-card-label::before {
+    content: ''; width: 18px; height: 1px; background: var(--green);
+  }
+  .product-showcase {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .product-item {
+    background: rgba(0,168,120,0.05);
+    border: 1px solid rgba(0,168,120,0.1);
+    border-radius: 12px;
+    padding: 1.25rem;
+    transition: border-color 0.3s, background 0.3s;
+    cursor: default;
+  }
+  .product-item:hover {
+    border-color: rgba(0,168,120,0.3);
+    background: rgba(0,168,120,0.1);
+  }
+  .product-item-icon {
+    width: 32px; height: 32px;
+    background: var(--gradient-accent);
+    border-radius: 8px;
+    margin-bottom: 0.75rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .product-item-name {
+    font-size: 0.75rem; font-weight: 700; color: var(--white);
+    line-height: 1.3; margin-bottom: 0.25rem;
+  }
+  .product-item-sub {
+    font-size: 0.65rem; color: var(--muted); font-family: var(--mono);
+  }
+  .hero-stat-row {
+    display: flex; gap: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+  .hero-stat { flex: 1; }
+  .hero-stat-num {
+    font-size: 1.5rem; font-weight: 800; color: var(--green);
+    letter-spacing: -0.02em; line-height: 1;
+  }
+  .hero-stat-label {
+    font-size: 0.65rem; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.1em;
+    font-family: var(--mono);
+    margin-top: 0.25rem;
+  }
+
+  /* ── MARQUEE ── */
+  .marquee-section {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 1.25rem 0;
+    overflow: hidden;
+    background: rgba(255,255,255,0.01);
+  }
+  .marquee-track {
+    display: flex; gap: 4rem; align-items: center;
+    width: max-content;
+    animation: marquee 30s linear infinite;
+  }
+  .marquee-track:hover { animation-play-state: paused; }
+  @keyframes marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  .marquee-item {
+    display: flex; align-items: center; gap: 0.75rem;
+    font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em;
+    color: var(--muted); text-transform: uppercase;
+    white-space: nowrap;
+    font-family: var(--mono);
+  }
+  .marquee-item .sep {
+    width: 4px; height: 4px; border-radius: 50%;
+    background: var(--gradient-accent);
+    flex-shrink: 0;
+  }
+
+  /* ── SECTION BASE ── */
+  section { padding: clamp(5rem, 8vw, 9rem) clamp(1.5rem, 5vw, 5rem); }
+  .section-eyebrow {
+    font-size: 0.7rem; font-weight: 600; letter-spacing: 0.2em;
+    color: var(--green); text-transform: uppercase;
+    font-family: var(--mono);
+    margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-eyebrow::before {
+    content: ''; flex-shrink: 0;
+    width: 24px; height: 1px; background: var(--green);
+  }
+  .section-title {
+    font-size: clamp(2.2rem, 4vw, 3.5rem);
+    font-weight: 800; line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.25rem;
+  }
+  .section-desc {
+    font-size: 1.05rem; color: var(--muted);
+    line-height: 1.7; max-width: 55ch;
+  }
+  .gradient-text {
+    background: var(--gradient-accent);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* ── ABOUT ── */
+  #about {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 6rem; align-items: center;
+  }
+  .about-visual { position: relative; }
+  .about-photo-frame {
+    position: relative;
+    aspect-ratio: 3/4;
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--navy-light);
+    border: 1px solid var(--border);
+  }
+  .about-photo-placeholder {
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 1rem;
+    background: linear-gradient(135deg, var(--navy-mid) 0%, var(--navy-light) 100%);
+  }
+  .about-photo-placeholder svg { opacity: 0.15; }
+  .about-photo-placeholder p {
+    font-size: 0.75rem; color: var(--muted);
+    font-family: var(--mono); letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .about-badge-float {
+    position: absolute; bottom: -20px; right: -20px;
+    background: var(--green);
+    color: white;
+    padding: 1.25rem 1.5rem;
+    border-radius: 16px;
+    box-shadow: 0 20px 40px rgba(0,168,120,0.3);
+  }
+  .about-badge-float .num {
+    font-size: 2rem; font-weight: 900; line-height: 1;
+    display: block; letter-spacing: -0.02em;
+  }
+  .about-badge-float .label {
+    font-size: 0.65rem; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; opacity: 0.85;
+    font-family: var(--mono);
+  }
+  .about-content { }
+  .about-facts {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 0; border: 1px solid var(--border);
+    border-radius: 16px; overflow: hidden;
+    margin-top: 2.5rem;
+  }
+  .about-fact {
+    padding: 1.5rem;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .about-fact:nth-child(even) { border-right: none; }
+  .about-fact:nth-last-child(-n+2) { border-bottom: none; }
+  .about-fact-label {
+    font-size: 0.65rem; font-weight: 600; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.12em;
+    font-family: var(--mono); margin-bottom: 0.5rem;
+  }
+  .about-fact-value {
+    font-size: 0.9rem; font-weight: 600; color: var(--white);
+    line-height: 1.4;
+  }
+  .about-quote {
+    font-size: 1.15rem; font-style: italic; color: var(--off-white);
+    line-height: 1.7; margin-top: 2rem;
+    padding-left: 1.5rem;
+    border-left: 2px solid var(--green);
+    opacity: 0.9;
+  }
+
+  /* ── SIMULADORES ── */
+  #simuladores { background: var(--navy-mid); }
+  .simuladores-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    flex-wrap: wrap; gap: 2rem;
+    margin-bottom: 4rem;
+  }
+  .simuladores-header-right { text-align: right; }
+  .simuladores-header-right .btn-secondary { display: inline-flex; }
+
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5px;
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--border);
+  }
+  .product-card {
+    background: var(--navy-mid);
+    padding: 2.5rem 2rem;
+    display: flex; flex-direction: column;
+    transition: background 0.3s;
+    cursor: pointer;
+    text-decoration: none; color: inherit;
+  }
+  .product-card:hover { background: rgba(0,168,120,0.06); }
+  .product-card-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 1.5rem;
+    position: relative; overflow: hidden;
+    flex-shrink: 0;
+  }
+  .product-card-icon svg { position: relative; z-index: 1; }
+  .product-tag {
+    display: inline-block;
+    background: rgba(0,168,120,0.1);
+    border: 1px solid rgba(0,168,120,0.2);
+    color: var(--green);
+    font-size: 0.6rem; font-weight: 700; letter-spacing: 0.12em;
+    text-transform: uppercase; font-family: var(--mono);
+    padding: 0.2rem 0.6rem; border-radius: 4px;
+    margin-bottom: 1rem;
+    width: fit-content;
+  }
+  .product-tag.featured {
+    background: rgba(249,115,22,0.1);
+    border-color: rgba(249,115,22,0.25);
+    color: #f97316;
+  }
+  .product-card-title {
+    font-size: 1.15rem; font-weight: 700;
+    line-height: 1.3; margin-bottom: 0.75rem;
+    color: var(--white);
+  }
+  .product-card-desc {
+    font-size: 0.85rem; color: var(--muted);
+    line-height: 1.6; flex: 1;
+    margin-bottom: 1.75rem;
+  }
+  .product-card-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+  .product-card-cta {
+    font-size: 0.75rem; font-weight: 700; color: var(--green);
+    letter-spacing: 0.08em; text-transform: uppercase;
+    display: flex; align-items: center; gap: 5px;
+    font-family: var(--mono);
+    transition: gap 0.2s;
+  }
+  .product-card:hover .product-card-cta { gap: 9px; }
+  .product-ship {
+    font-size: 0.65rem; color: var(--muted); font-family: var(--mono);
+    display: flex; align-items: center; gap: 5px;
+  }
+  .product-ship::before {
+    content: '';
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--green);
+    flex-shrink: 0;
+  }
+
+  /* ── CURSOS ── */
+  #cursos { }
+  .cursos-grid {
+    display: grid; grid-template-columns: 5fr 3fr; gap: 3rem;
+    margin-top: 4rem; align-items: start;
+  }
+  .curso-featured {
+    background: var(--navy-light);
+    border: 1px solid rgba(0,168,120,0.15);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+  .curso-featured-header {
+    padding: 2.5rem 2.5rem 2rem;
+    border-bottom: 1px solid var(--border);
+    background: rgba(0,168,120,0.04);
+  }
+  .curso-featured-tag {
+    display: inline-block;
+    font-size: 0.65rem; font-weight: 700; letter-spacing: 0.12em;
+    text-transform: uppercase; font-family: var(--mono);
+    color: #f97316; margin-bottom: 1rem;
+  }
+  .curso-featured-title {
+    font-size: 1.6rem; font-weight: 800; line-height: 1.2;
+    margin-bottom: 0.75rem; letter-spacing: -0.02em;
+  }
+  .curso-featured-sub {
+    font-size: 0.9rem; color: var(--muted); line-height: 1.6;
+  }
+  .curso-featured-body { padding: 2rem 2.5rem 2.5rem; }
+  .curso-tecnicas-list {
+    list-style: none; display: flex; flex-direction: column; gap: 0;
+    border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    margin-top: 1.5rem;
+  }
+  .tecnica-item {
+    display: flex; align-items: center; gap: 1rem;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.2s;
+    cursor: default;
+  }
+  .tecnica-item:last-child { border-bottom: none; }
+  .tecnica-item:hover { background: rgba(255,255,255,0.02); }
+  .tecnica-num {
+    font-size: 0.65rem; font-weight: 700; color: var(--green);
+    font-family: var(--mono); width: 24px; flex-shrink: 0;
+    opacity: 0.6;
+  }
+  .tecnica-name {
+    font-size: 0.85rem; font-weight: 500; color: var(--off-white);
+    flex: 1; line-height: 1.3;
+  }
+  .tecnica-type {
+    font-size: 0.6rem; color: var(--muted); font-family: var(--mono);
+    text-transform: uppercase; letter-spacing: 0.1em;
+  }
+  .curso-featured-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.5rem 2.5rem;
+    border-top: 1px solid var(--border);
+    background: rgba(0,168,120,0.03);
+  }
+  .curso-meta { display: flex; gap: 1.5rem; }
+  .curso-meta-item {
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .curso-meta-label {
+    font-size: 0.6rem; color: var(--muted);
+    font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.1em;
+  }
+  .curso-meta-value {
+    font-size: 0.85rem; font-weight: 600; color: var(--white);
+  }
+
+  .cursos-side { display: flex; flex-direction: column; gap: 1.5rem; }
+  .video-card {
+    background: var(--navy-light);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    cursor: pointer;
+    text-decoration: none; color: inherit;
+    transition: border-color 0.3s, transform 0.2s;
+  }
+  .video-card:hover {
+    border-color: rgba(0,168,120,0.3);
+    transform: translateY(-2px);
+  }
+  .video-thumb {
+    aspect-ratio: 16/9;
+    background: var(--navy);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .video-thumb-bg {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(0,168,120,0.1) 0%, rgba(0,0,0,0) 100%);
+  }
+  .play-btn {
+    width: 44px; height: 44px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    backdrop-filter: blur(10px);
+    position: relative; z-index: 1;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .video-card:hover .play-btn {
+    background: var(--green);
+    transform: scale(1.1);
+  }
+  .video-card-body { padding: 1rem 1.25rem; }
+  .video-card-title {
+    font-size: 0.82rem; font-weight: 600; color: var(--white);
+    line-height: 1.35; margin-bottom: 0.4rem;
+  }
+  .video-card-meta {
+    font-size: 0.65rem; color: var(--muted);
+    font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.08em;
+  }
+
+  /* ── CONTENIDO / QX LIVE ── */
+  #contenido {
+    background: var(--navy-mid);
+  }
+  .contenido-layout {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 6rem; align-items: center;
+    margin-top: 4rem;
+  }
+  .instagram-feed-mock {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px;
+    border-radius: 16px; overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .ig-item {
+    aspect-ratio: 1;
+    background: var(--navy-light);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+    cursor: pointer;
+  }
+  .ig-item:hover .ig-overlay { opacity: 1; }
+  .ig-item-bg {
+    position: absolute; inset: 0;
+    transition: transform 0.4s;
+  }
+  .ig-item:hover .ig-item-bg { transform: scale(1.05); }
+  .ig-item-bg-1 { background: linear-gradient(135deg, #0a2a1e, #003d28); }
+  .ig-item-bg-2 { background: linear-gradient(135deg, #1a0a2e, #0d1b40); }
+  .ig-item-bg-3 { background: linear-gradient(135deg, #2a1a0a, #3d1f00); }
+  .ig-item-bg-4 { background: linear-gradient(135deg, #0a1a2a, #002040); }
+  .ig-item-bg-5 { background: linear-gradient(135deg, #1a2a0a, #1f3d00); }
+  .ig-item-bg-6 { background: linear-gradient(135deg, #2a0a1a, #40001f); }
+  .ig-overlay {
+    position: absolute; inset: 0;
+    background: rgba(0,168,120,0.3);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .ig-icon { color: white; }
+  .ig-label {
+    position: absolute; bottom: 6px; left: 6px; right: 6px;
+    font-size: 0.55rem; font-weight: 600; color: rgba(255,255,255,0.6);
+    font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.08em;
+    z-index: 1;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .ig-svg-content {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1;
+  }
+  .contenido-stats {
+    display: flex; flex-direction: column; gap: 2rem;
+  }
+  .contenido-stat-row {
+    display: flex; align-items: center; gap: 1.5rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .contenido-stat-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .contenido-stat-num {
+    font-size: 3rem; font-weight: 900; color: var(--green);
+    letter-spacing: -0.04em; line-height: 1; flex-shrink: 0;
+    width: 120px;
+  }
+  .contenido-stat-desc { }
+  .contenido-stat-title {
+    font-size: 1rem; font-weight: 700; color: var(--white);
+    margin-bottom: 0.3rem;
+  }
+  .contenido-stat-sub {
+    font-size: 0.82rem; color: var(--muted); line-height: 1.5;
+  }
+
+  /* ── CONTACTO ── */
+  #contacto {
+    border-top: 1px solid var(--border);
+  }
+  .contacto-inner {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 6rem; align-items: start;
+    margin-top: 4rem;
+  }
+  .contacto-channels { display: flex; flex-direction: column; gap: 1rem; }
+  .channel-link {
+    display: flex; align-items: center; gap: 1.25rem;
+    padding: 1.5rem;
+    background: var(--navy-light);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    text-decoration: none; color: inherit;
+    transition: border-color 0.3s, background 0.3s, transform 0.2s;
+  }
+  .channel-link:hover {
+    border-color: rgba(0,168,120,0.3);
+    background: rgba(0,168,120,0.04);
+    transform: translateX(4px);
+  }
+  .channel-icon {
+    width: 44px; height: 44px; flex-shrink: 0;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .channel-icon-ig { background: linear-gradient(135deg, #405de6, #5851db, #833ab4, #c13584, #e1306c, #fd1d1d, #f56040, #f77737); }
+  .channel-icon-wa { background: #25D366; }
+  .channel-icon-fb { background: #1877F2; }
+  .channel-icon-web { background: var(--green); }
+  .channel-info { flex: 1; }
+  .channel-name {
+    font-size: 0.95rem; font-weight: 700; color: var(--white);
+    margin-bottom: 0.2rem;
+  }
+  .channel-handle {
+    font-size: 0.75rem; color: var(--muted);
+    font-family: var(--mono);
+  }
+  .channel-arrow {
+    color: var(--muted); transition: transform 0.2s, color 0.2s;
+  }
+  .channel-link:hover .channel-arrow { transform: translateX(4px); color: var(--green); }
+
+  .contacto-cta-box {
+    background: rgba(0,168,120,0.06);
+    border: 1px solid rgba(0,168,120,0.2);
+    border-radius: 20px;
+    padding: 2.5rem;
+  }
+  .contacto-cta-title {
+    font-size: 1.75rem; font-weight: 800;
+    letter-spacing: -0.02em; line-height: 1.15;
+    margin-bottom: 1rem;
+  }
+  .contacto-cta-desc {
+    font-size: 0.9rem; color: var(--muted); line-height: 1.6;
+    margin-bottom: 2rem;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 3rem clamp(1.5rem, 5vw, 5rem);
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 1.5rem;
+  }
+  .footer-brand {
+    font-size: 1.1rem; font-weight: 800; letter-spacing: 0.12em;
+    color: var(--white);
+  }
+  .footer-tagline {
+    font-size: 0.7rem; color: var(--muted);
+    font-family: var(--mono); letter-spacing: 0.15em;
+    text-transform: uppercase; margin-top: 0.2rem;
+  }
+  .footer-links {
+    display: flex; gap: 2rem; list-style: none; flex-wrap: wrap;
+  }
+  .footer-links a {
+    font-size: 0.75rem; color: var(--muted); text-decoration: none;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    font-family: var(--mono);
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--white); }
+  .footer-copy {
+    font-size: 0.7rem; color: rgba(122,154,184,0.4);
+    font-family: var(--mono);
+  }
+
+  /* ── GRADIENT BORDER UTILITY ── */
+  .gradient-border {
+    position: relative; border-radius: 20px; padding: 1px;
+    background: var(--gradient-accent);
+  }
+  .gradient-border-inner {
+    background: var(--navy-mid); border-radius: 19px;
+    padding: 2.5rem;
+  }
+
+  /* ── DIVIDER LINE ── */
+  .accent-line {
+    width: 60px; height: 3px; border-radius: 2px;
+    background: var(--gradient-accent);
+    margin-bottom: 2rem;
+  }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal {
+    opacity: 0; transform: translateY(28px);
+    transition: opacity 0.65s ease, transform 0.65s ease;
+  }
+  .reveal.visible {
+    opacity: 1; transform: translateY(0);
+  }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 1024px) {
+    #hero { grid-template-columns: 1fr; gap: 4rem; }
+    .hero-visual { justify-content: flex-start; padding-left: 0; }
+    .hero-device { max-width: 100%; }
+    #about { grid-template-columns: 1fr; gap: 4rem; }
+    .about-visual { display: none; }
+    .cursos-grid { grid-template-columns: 1fr; }
+    .contenido-layout { grid-template-columns: 1fr; }
+    .contacto-inner { grid-template-columns: 1fr; gap: 3rem; }
+  }
+  @media (max-width: 768px) {
+    .nav-links, .nav-cta { display: none; }
+    .nav-hamburger { display: flex; }
+    .hero-title { font-size: 2.8rem; }
+    .products-grid { grid-template-columns: 1fr; }
+    .simuladores-header { flex-direction: column; }
+    .simuladores-header-right { text-align: left; }
+    footer { flex-direction: column; gap: 1rem; }
+    .section-title { font-size: 2rem; }
+    .hero-stat-row { gap: 1rem; }
+  }
+  @media (max-width: 480px) {
+    #hero { padding-top: 88px; }
+    .hero-actions { flex-direction: column; }
+    .hero-actions a { justify-content: center; }
+    .product-showcase { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-icon">S</div>
+    <span class="nav-logo-text">SURGIMAN</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#simuladores">Simuladores</a></li>
+    <li><a href="#cursos">Cursos</a></li>
+    <li><a href="#about">Dr. Manrique</a></li>
+    <li><a href="#contenido">QX en Vivo</a></li>
+    <li><a href="#contacto">Contacto</a></li>
+  </ul>
+  <a href="https://wa.me/593000000000?text=Hola%2C%20quiero%20información%20sobre%20los%20simuladores%20SURGIMAN" class="nav-cta" target="_blank" rel="noopener">Consigue tu simulador</a>
+  <button class="nav-hamburger" id="hamburger" aria-label="Menú">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#simuladores" class="mobile-nav-link">Simuladores</a>
+  <a href="#cursos" class="mobile-nav-link">Cursos</a>
+  <a href="#about" class="mobile-nav-link">Dr. Manrique</a>
+  <a href="#contenido" class="mobile-nav-link">QX en Vivo</a>
+  <a href="#contacto" class="mobile-nav-link">Contacto</a>
+  <a href="https://wa.me/593000000000?text=Hola%2C%20quiero%20información%20sobre%20los%20simuladores%20SURGIMAN" class="nav-cta" target="_blank" rel="noopener">Consigue tu simulador</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg">
+    <div class="hero-grid"></div>
+    <div class="hero-orb hero-orb-1"></div>
+    <div class="hero-orb hero-orb-2"></div>
+    <div class="hero-orb hero-orb-3"></div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="dot"></span>
+      Educación quirúrgica — Ecuador
+    </div>
+    <p class="hero-eyebrow">Dr. Gian Manrique · surgiman.ec</p>
+    <h1 class="hero-title">
+      Domina la<br>
+      <span class="line-green">técnica</span><br>
+      antes del<br>quirófano.
+    </h1>
+    <p class="hero-tagline">
+      <span>Cirugía</span> · <span>Precisión</span> · <span>Mentalidad</span>
+    </p>
+    <p class="hero-description">
+      Simuladores quirúrgicos de alta fidelidad y cursos intensivos para médicos generales, residentes e internos en Ecuador. Practica real, errores controlados, confianza real.
+    </p>
+    <div class="hero-actions">
+      <a href="#simuladores" class="btn-primary">
+        Ver simuladores
+        <svg class="btn-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a href="#cursos" class="btn-secondary">
+        Ver cursos
+        <svg class="btn-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="hero-device">
+      <div class="hero-card-main">
+        <div class="hero-card-label">Catálogo de simuladores</div>
+        <div class="product-showcase">
+          <div class="product-item">
+            <div class="product-item-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M9 12l2 2 4-4"/><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg>
+            </div>
+            <div class="product-item-name">Facial Trainer</div>
+            <div class="product-item-sub">Oído · Cara</div>
+          </div>
+          <div class="product-item">
+            <div class="product-item-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M12 2a3 3 0 0 0 0 6"/><path d="M12 8a4 4 0 0 1 0 8"/><path d="M8 21v-4a4 4 0 0 1 8 0v4"/></svg>
+            </div>
+            <div class="product-item-name">Sim. de Nariz</div>
+            <div class="product-item-sub">Alta fidelidad</div>
+          </div>
+          <div class="product-item">
+            <div class="product-item-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M3 12h1m16 0h1M12 3v1m0 16v1"/></svg>
+            </div>
+            <div class="product-item-name">Oído Externo</div>
+            <div class="product-item-sub">Anatomía real</div>
+          </div>
+          <div class="product-item">
+            <div class="product-item-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M8 3v4M16 3v4M3 9h18M5 21h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2z"/></svg>
+            </div>
+            <div class="product-item-name">Cir. Menor</div>
+            <div class="product-item-sub">Especialidad</div>
+          </div>
+        </div>
+        <div class="hero-stat-row">
+          <div class="hero-stat">
+            <div class="hero-stat-num">+12K</div>
+            <div class="hero-stat-label">Seguidores IG</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-num">100%</div>
+            <div class="hero-stat-label">Envío Ecuador</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-num">2</div>
+            <div class="hero-stat-label">Líneas de producto</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track">
+    <!-- Duplicated for seamless loop -->
+    <span class="marquee-item"><span class="sep"></span>Simuladores Quirúrgicos</span>
+    <span class="marquee-item"><span class="sep"></span>Cirugía Menor</span>
+    <span class="marquee-item"><span class="sep"></span>Facial Trainer</span>
+    <span class="marquee-item"><span class="sep"></span>Bloqueo Anestésico</span>
+    <span class="marquee-item"><span class="sep"></span>Punto de Sarnoff</span>
+    <span class="marquee-item"><span class="sep"></span>Anastomosis Arterial</span>
+    <span class="marquee-item"><span class="sep"></span>Anatomía del Oído</span>
+    <span class="marquee-item"><span class="sep"></span>Envío a Ecuador</span>
+    <span class="marquee-item"><span class="sep"></span>Dr. Gian Manrique</span>
+    <span class="marquee-item"><span class="sep"></span>QX en Vivo</span>
+    <span class="marquee-item"><span class="sep"></span>Simuladores Quirúrgicos</span>
+    <span class="marquee-item"><span class="sep"></span>Cirugía Menor</span>
+    <span class="marquee-item"><span class="sep"></span>Facial Trainer</span>
+    <span class="marquee-item"><span class="sep"></span>Bloqueo Anestésico</span>
+    <span class="marquee-item"><span class="sep"></span>Punto de Sarnoff</span>
+    <span class="marquee-item"><span class="sep"></span>Anastomosis Arterial</span>
+    <span class="marquee-item"><span class="sep"></span>Anatomía del Oído</span>
+    <span class="marquee-item"><span class="sep"></span>Envío a Ecuador</span>
+    <span class="marquee-item"><span class="sep"></span>Dr. Gian Manrique</span>
+    <span class="marquee-item"><span class="sep"></span>QX en Vivo</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-visual reveal">
+    <div class="about-photo-frame">
+      <div class="about-photo-placeholder">
+        <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+          <circle cx="40" cy="28" r="16" stroke="white" stroke-width="1.5"/>
+          <path d="M8 72c0-17.673 14.327-32 32-32s32 14.327 32 32" stroke="white" stroke-width="1.5"/>
+        </svg>
+        <p>Foto Dr. Gian Manrique</p>
+      </div>
+    </div>
+    <div class="about-badge-float">
+      <span class="num">+8</span>
+      <span class="label">años de práctica</span>
+    </div>
+  </div>
+
+  <div class="about-content">
+    <p class="section-eyebrow reveal">Fundador</p>
+    <div class="accent-line reveal reveal-delay-1"></div>
+    <h2 class="section-title reveal reveal-delay-1">
+      Dr. Gian<br>Manrique
+    </h2>
+    <p class="section-desc reveal reveal-delay-2">
+      Médico especialista con formación en cirugía de cabeza y cuello, oído externo y procedimientos de emergencia. Creó SURGIMAN para cerrar la brecha entre la teoría universitaria y la destreza técnica que el quirófano exige.
+    </p>
+    <blockquote class="about-quote reveal reveal-delay-3">
+      "No se aprende a operar en un libro. Se aprende operando — y el simulador es el primer quirófano donde el error no cuesta vidas."
+    </blockquote>
+    <div class="about-facts reveal reveal-delay-4">
+      <div class="about-fact">
+        <div class="about-fact-label">Especialidad</div>
+        <div class="about-fact-value">Cirugía de Cabeza y Cuello</div>
+      </div>
+      <div class="about-fact">
+        <div class="about-fact-label">Base</div>
+        <div class="about-fact-value">Ecuador</div>
+      </div>
+      <div class="about-fact">
+        <div class="about-fact-label">Plataforma</div>
+        <div class="about-fact-value">Instagram · @surgiman.ec</div>
+      </div>
+      <div class="about-fact">
+        <div class="about-fact-label">Misión</div>
+        <div class="about-fact-value">Contenido técnico para futuros cirujanos</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SIMULADORES -->
+<section id="simuladores">
+  <div class="simuladores-header">
+    <div>
+      <p class="section-eyebrow reveal">Línea de productos</p>
+      <div class="accent-line reveal reveal-delay-1"></div>
+      <h2 class="section-title reveal reveal-delay-1">
+        Simuladores<br>quirúrgicos
+      </h2>
+      <p class="section-desc reveal reveal-delay-2">
+        Réplicas anatómicas de alta fidelidad para practicar procedimientos reales. Envío a todo Ecuador.
+      </p>
+    </div>
+    <div class="simuladores-header-right reveal">
+      <a href="https://wa.me/593000000000?text=Quiero%20información%20sobre%20los%20simuladores%20SURGIMAN" target="_blank" rel="noopener" class="btn-secondary">
+        Consultar disponibilidad
+        <svg class="btn-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <div class="products-grid reveal">
+    <a href="https://wa.me/593000000000?text=Quiero%20información%20sobre%20el%20Facial%20Trainer" target="_blank" rel="noopener" class="product-card">
+      <div class="product-card-icon" style="background: linear-gradient(135deg, rgba(0,191,255,0.15) 0%, rgba(0,168,120,0.15) 100%); border: 1px solid rgba(0,168,120,0.2);">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00C9D4" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/><path d="M12 2v2M12 14v2M2 8h2M18 8h2"/></svg>
+      </div>
+      <span class="product-tag featured">Más popular</span>
+      <h3 class="product-card-title">Facial Trainer</h3>
+      <p class="product-card-desc">Simulador de oído externo y estructuras faciales. Ideal para practicar bloqueos anestésicos auriculares, incisiones y suturas en zona de cabeza y cuello.</p>
+      <div class="product-card-footer">
+        <span class="product-card-cta">
+          Consultar precio
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6h8M6 2l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="product-ship">Envío a Ecuador</span>
+      </div>
+    </a>
+
+    <a href="https://wa.me/593000000000?text=Quiero%20información%20sobre%20el%20Simulador%20de%20Nariz" target="_blank" rel="noopener" class="product-card">
+      <div class="product-card-icon" style="background: linear-gradient(135deg, rgba(0,168,120,0.15) 0%, rgba(0,201,212,0.15) 100%); border: 1px solid rgba(0,168,120,0.2);">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00A878" stroke-width="1.5"><path d="M12 3c0 0-4 3-4 9s4 9 4 9"/><path d="M12 3c0 0 4 3 4 9s-4 9-4 9"/><path d="M8 12h8"/></svg>
+      </div>
+      <span class="product-tag">Especialidad</span>
+      <h3 class="product-card-title">Simulador de Nariz</h3>
+      <p class="product-card-desc">Réplica anatómica de la pirámide nasal para entrenamiento de procedimientos estéticos y funcionales. Textura y resistencia tisular realistas.</p>
+      <div class="product-card-footer">
+        <span class="product-card-cta">
+          Consultar precio
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6h8M6 2l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="product-ship">Envío a Ecuador</span>
+      </div>
+    </a>
+
+    <a href="https://wa.me/593000000000?text=Quiero%20información%20sobre%20el%20Simulador%20de%20Oído%20Externo" target="_blank" rel="noopener" class="product-card">
+      <div class="product-card-icon" style="background: linear-gradient(135deg, rgba(249,115,22,0.12) 0%, rgba(236,72,153,0.08) 100%); border: 1px solid rgba(249,115,22,0.2);">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="1.5"><path d="M6 12a6 6 0 0 1 12 0c0 4-3 7-3 7"/><path d="M12 22v-3"/><circle cx="12" cy="22" r="1" fill="#f97316"/></svg>
+      </div>
+      <span class="product-tag">Cirugía menor</span>
+      <h3 class="product-card-title">Simuladores de Oído Externo</h3>
+      <p class="product-card-desc">Pabellón auricular anatómico para entrenamiento de lesiones cortantes de hélix y antifélix, suturas en terreno complejo y reconstrucción auricular.</p>
+      <div class="product-card-footer">
+        <span class="product-card-cta">
+          Consultar precio
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6h8M6 2l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="product-ship">Envío a Ecuador</span>
+      </div>
+    </a>
+
+    <a href="https://wa.me/593000000000?text=Quiero%20información%20sobre%20Simuladores%20de%20Cirugía%20Menor" target="_blank" rel="noopener" class="product-card">
+      <div class="product-card-icon" style="background: linear-gradient(135deg, rgba(0,168,120,0.15) 0%, rgba(0,100,80,0.15) 100%); border: 1px solid rgba(0,168,120,0.2);">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00A878" stroke-width="1.5"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg>
+      </div>
+      <span class="product-tag">Kit completo</span>
+      <h3 class="product-card-title">Simuladores de Cirugía Menor</h3>
+      <p class="product-card-desc">Kits de entrenamiento para los procedimientos más frecuentes en emergencia y consulta: incisiones, drenajes, suturas, hemostasia local.</p>
+      <div class="product-card-footer">
+        <span class="product-card-cta">
+          Consultar precio
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6h8M6 2l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="product-ship">Envío a Ecuador</span>
+      </div>
+    </a>
+
+    <a href="https://wa.me/593000000000?text=Quiero%20información%20sobre%20Simuladores%20de%20Especialidad" target="_blank" rel="noopener" class="product-card">
+      <div class="product-card-icon" style="background: linear-gradient(135deg, rgba(236,72,153,0.1) 0%, rgba(100,0,150,0.1) 100%); border: 1px solid rgba(236,72,153,0.2);">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ec4899" stroke-width="1.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>
+      </div>
+      <span class="product-tag">Avanzado</span>
+      <h3 class="product-card-title">Simuladores de Especialidad</h3>
+      <p class="product-card-desc">Para residentes y estudiantes avanzados. Anastomosis vasculares, técnicas de especialidad y procedimientos de alta complejidad técnica en terreno controlado.</p>
+      <div class="product-card-footer">
+        <span class="product-card-cta">
+          Consultar precio
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6h8M6 2l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="product-ship">Envío a Ecuador</span>
+      </div>
+    </a>
+
+    <!-- CTA card -->
+    <div class="product-card" style="background: rgba(0,168,120,0.06); border: 1px solid rgba(0,168,120,0.15); cursor: default;">
+      <p style="font-size: 0.7rem; font-weight: 600; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; font-family: var(--mono); margin-bottom: 1.5rem;">¿Cuál necesitas?</p>
+      <p style="font-size: 1.25rem; font-weight: 700; line-height: 1.3; margin-bottom: 1rem;">Envío a todo<br>Ecuador incluido.</p>
+      <p style="font-size: 0.85rem; color: var(--muted); line-height: 1.6; flex: 1; margin-bottom: 2rem;">Escríbenos por WhatsApp o Instagram para confirmar disponibilidad, precio y tiempo de entrega.</p>
+      <a href="https://wa.me/593000000000?text=Hola%2C%20quiero%20un%20simulador%20SURGIMAN" target="_blank" rel="noopener" class="btn-primary" style="justify-content: center;">
+        Consigue tu simulador
+        <svg class="btn-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- CURSOS -->
+<section id="cursos">
+  <p class="section-eyebrow reveal">Educación médica</p>
+  <div class="accent-line reveal reveal-delay-1"></div>
+  <h2 class="section-title reveal reveal-delay-1">Cursos &<br>Contenido técnico</h2>
+  <p class="section-desc reveal reveal-delay-2">De la anatomía a la técnica, paso a paso. Diseñado para quien ya estudia medicina, no para el público general.</p>
+
+  <div class="cursos-grid reveal">
+    <div class="curso-featured">
+      <div class="curso-featured-header">
+        <div class="curso-featured-tag">Curso intensivo</div>
+        <h3 class="curso-featured-title">Cirugía Menor en la Emergencia</h3>
+        <p class="curso-featured-sub">El protocolo completo para resolver las cirugías menores más frecuentes en sala de emergencias — desde la anestesia hasta la sutura final.</p>
+      </div>
+      <div class="curso-featured-body">
+        <p style="font-size: 0.75rem; font-weight: 600; color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase; font-family: var(--mono); margin-bottom: 0.75rem;">Técnicas incluidas</p>
+        <ul class="curso-tecnicas-list">
+          <li class="tecnica-item">
+            <span class="tecnica-num">01</span>
+            <span class="tecnica-name">Bloqueo anestésico auricular</span>
+            <span class="tecnica-type">Video</span>
+          </li>
+          <li class="tecnica-item">
+            <span class="tecnica-num">02</span>
+            <span class="tecnica-name">Punto continuo entrelazado</span>
+            <span class="tecnica-type">Video</span>
+          </li>
+          <li class="tecnica-item">
+            <span class="tecnica-num">03</span>
+            <span class="tecnica-name">Punto de Sarnoff</span>
+            <span class="tecnica-type">Video</span>
+          </li>
+          <li class="tecnica-item">
+            <span class="tecnica-num">04</span>
+            <span class="tecnica-name">Anastomosis arterial</span>
+            <span class="tecnica-type">Video</span>
+          </li>
+          <li class="tecnica-item">
+            <span class="tecnica-num">05</span>
+            <span class="tecnica-name">Lesión cortante de hélix y antifélix</span>
+            <span class="tecnica-type">Video</span>
+          </li>
+          <li class="tecnica-item">
+            <span class="tecnica-num">06</span>
+            <span class="tecnica-name">Anatomía del oído externo</span>
+            <span class="tecnica-type">Video</span>
+          </li>
+        </ul>
+      </div>
+      <div class="curso-featured-footer">
+        <div class="curso-meta">
+          <div class="curso-meta-item">
+            <span class="curso-meta-label">Nivel</span>
+            <span class="curso-meta-value">Médico general / Interno</span>
+          </div>
+          <div class="curso-meta-item">
+            <span class="curso-meta-label">Formato</span>
+            <span class="curso-meta-value">Video · Intensivo</span>
+          </div>
+        </div>
+        <a href="https://wa.me/593000000000?text=Quiero%20información%20sobre%20el%20Curso%20de%20Cirugía%20Menor" target="_blank" rel="noopener" class="btn-primary" style="flex-shrink: 0;">
+          Inscribirme
+          <svg class="btn-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="cursos-side">
+      <a href="https://www.instagram.com/surgiman.ec/" target="_blank" rel="noopener" class="video-card">
+        <div class="video-thumb">
+          <div class="video-thumb-bg"></div>
+          <div class="play-btn">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="white"><path d="M4 2l10 6-10 6V2z"/></svg>
+          </div>
+          <div style="position: absolute; top: 8px; right: 8px; font-size: 0.6rem; font-family: var(--mono); color: var(--muted); background: rgba(0,0,0,0.5); padding: 2px 6px; border-radius: 4px;">REEL</div>
+        </div>
+        <div class="video-card-body">
+          <div class="video-card-title">Bloqueo anestésico auricular — paso a paso</div>
+          <div class="video-card-meta">@surgiman.ec · Instagram</div>
+        </div>
+      </a>
+      <a href="https://www.instagram.com/surgiman.ec/" target="_blank" rel="noopener" class="video-card">
+        <div class="video-thumb">
+          <div class="video-thumb-bg" style="background: linear-gradient(135deg, rgba(249,115,22,0.1) 0%, rgba(0,0,0,0) 100%);"></div>
+          <div class="play-btn">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="white"><path d="M4 2l10 6-10 6V2z"/></svg>
+          </div>
+          <div style="position: absolute; top: 8px; right: 8px; font-size: 0.6rem; font-family: var(--mono); color: var(--muted); background: rgba(0,0,0,0.5); padding: 2px 6px; border-radius: 4px;">REEL</div>
+        </div>
+        <div class="video-card-body">
+          <div class="video-card-title">Anatomía del oído externo — referencia quirúrgica</div>
+          <div class="video-card-meta">@surgiman.ec · Instagram</div>
+        </div>
+      </a>
+      <a href="https://www.instagram.com/surgiman.ec/" target="_blank" rel="noopener" class="video-card">
+        <div class="video-thumb">
+          <div class="video-thumb-bg" style="background: linear-gradient(135deg, rgba(236,72,153,0.1) 0%, rgba(0,0,0,0) 100%);"></div>
+          <div class="play-btn">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="white"><path d="M4 2l10 6-10 6V2z"/></svg>
+          </div>
+          <div style="position: absolute; top: 8px; right: 8px; font-size: 0.6rem; font-family: var(--mono); color: var(--muted); background: rgba(0,0,0,0.5); padding: 2px 6px; border-radius: 4px;">REEL</div>
+        </div>
+        <div class="video-card-body">
+          <div class="video-card-title">Punto de Sarnoff — sutura en zona facial</div>
+          <div class="video-card-meta">@surgiman.ec · Instagram</div>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- CONTENIDO / QX EN VIVO -->
+<section id="contenido">
+  <div class="contenido-layout">
+    <div>
+      <p class="section-eyebrow reveal">@surgiman.ec</p>
+      <div class="accent-line reveal reveal-delay-1"></div>
+      <h2 class="section-title reveal reveal-delay-1">
+        QX en vivo.<br>Quirófano<br><span class="gradient-text">real.</span>
+      </h2>
+      <p class="section-desc reveal reveal-delay-2" style="margin-bottom: 3rem;">
+        12,600 médicos y estudiantes ya siguen el contenido técnico en Instagram. Reels de procedimientos reales, anatomía aplicada y técnicas que no están en los libros de pregrado.
+      </p>
+      <div class="contenido-stats">
+        <div class="contenido-stat-row reveal reveal-delay-2">
+          <div class="contenido-stat-num">12K</div>
+          <div class="contenido-stat-desc">
+            <div class="contenido-stat-title">Seguidores en Instagram</div>
+            <div class="contenido-stat-sub">Comunidad activa de médicos, residentes e internos ecuatorianos</div>
+          </div>
+        </div>
+        <div class="contenido-stat-row reveal reveal-delay-3">
+          <div class="contenido-stat-num">25+</div>
+          <div class="contenido-stat-desc">
+            <div class="contenido-stat-title">Publicaciones técnicas</div>
+            <div class="contenido-stat-sub">Reels y posts con procedimientos documentados en quirófano real</div>
+          </div>
+        </div>
+        <div class="contenido-stat-row reveal reveal-delay-4">
+          <div class="contenido-stat-num">6</div>
+          <div class="contenido-stat-desc">
+            <div class="contenido-stat-title">Técnicas en video</div>
+            <div class="contenido-stat-sub">Bloqueo auricular, suturas, anastomosis, anatomía aplicada y más</div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top: 2.5rem;" class="reveal">
+        <a href="https://www.instagram.com/surgiman.ec/" target="_blank" rel="noopener" class="btn-primary">
+          Seguir en Instagram
+          <svg class="btn-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="instagram-feed-mock reveal reveal-delay-2">
+      <div class="ig-item">
+        <div class="ig-item-bg ig-item-bg-1"></div>
+        <div class="ig-svg-content">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(0,168,120,0.5)" stroke-width="1"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+        </div>
+        <div class="ig-label">QX en vivo</div>
+        <div class="ig-overlay">
+          <svg class="ig-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z"/><path d="M14 2v6h6"/></svg>
+        </div>
+      </div>
+      <div class="ig-item">
+        <div class="ig-item-bg ig-item-bg-2"></div>
+        <div class="ig-svg-content">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(0,201,212,0.4)" stroke-width="1"><path d="M6 12a6 6 0 0 1 12 0c0 4-3 7-3 7"/><path d="M12 22v-3"/></svg>
+        </div>
+        <div class="ig-label">Oído externo</div>
+        <div class="ig-overlay">
+          <svg class="ig-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </div>
+      </div>
+      <div class="ig-item">
+        <div class="ig-item-bg ig-item-bg-3"></div>
+        <div class="ig-svg-content">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(249,115,22,0.4)" stroke-width="1"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4"/><path d="M9 3v18"/></svg>
+        </div>
+        <div class="ig-label">Cirugía menor</div>
+        <div class="ig-overlay">
+          <svg class="ig-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </div>
+      </div>
+      <div class="ig-item">
+        <div class="ig-item-bg ig-item-bg-4"></div>
+        <div class="ig-svg-content">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(0,168,120,0.4)" stroke-width="1"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/></svg>
+        </div>
+        <div class="ig-label">Sutura</div>
+        <div class="ig-overlay">
+          <svg class="ig-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </div>
+      </div>
+      <div class="ig-item">
+        <div class="ig-item-bg ig-item-bg-5"></div>
+        <div class="ig-svg-content">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(100,220,100,0.4)" stroke-width="1"><path d="M12 2l3 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>
+        </div>
+        <div class="ig-label">Técnica</div>
+        <div class="ig-overlay">
+          <svg class="ig-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </div>
+      </div>
+      <div class="ig-item">
+        <div class="ig-item-bg ig-item-bg-6"></div>
+        <div class="ig-svg-content">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(236,72,153,0.4)" stroke-width="1"><path d="M12 3c0 0-4 3-4 9s4 9 4 9"/><path d="M12 3c0 0 4 3 4 9s-4 9-4 9"/></svg>
+        </div>
+        <div class="ig-label">Anatomía</div>
+        <div class="ig-overlay">
+          <svg class="ig-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACTO -->
+<section id="contacto">
+  <p class="section-eyebrow reveal">Contacto</p>
+  <div class="accent-line reveal reveal-delay-1"></div>
+  <h2 class="section-title reveal reveal-delay-1">Escríbenos.<br>Respondemos rápido.</h2>
+
+  <div class="contacto-inner">
+    <div class="contacto-channels reveal reveal-delay-2">
+      <a href="https://wa.me/593000000000?text=Hola%2C%20quiero%20información%20sobre%20SURGIMAN" target="_blank" rel="noopener" class="channel-link">
+        <div class="channel-icon channel-icon-wa">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0 0 20.464 3.488"/></svg>
+        </div>
+        <div class="channel-info">
+          <div class="channel-name">WhatsApp</div>
+          <div class="channel-handle">Canal principal de ventas</div>
+        </div>
+        <svg class="channel-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+
+      <a href="https://www.instagram.com/surgiman.ec/" target="_blank" rel="noopener" class="channel-link">
+        <div class="channel-icon channel-icon-ig">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+        </div>
+        <div class="channel-info">
+          <div class="channel-name">Instagram</div>
+          <div class="channel-handle">@surgiman.ec · 12,600 seguidores</div>
+        </div>
+        <svg class="channel-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+
+      <a href="https://www.facebook.com/surgiman" target="_blank" rel="noopener" class="channel-link">
+        <div class="channel-icon channel-icon-fb">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+        </div>
+        <div class="channel-info">
+          <div class="channel-name">Facebook</div>
+          <div class="channel-handle">Surgiman</div>
+        </div>
+        <svg class="channel-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+
+      <a href="https://surgiman.ec" target="_blank" rel="noopener" class="channel-link">
+        <div class="channel-icon channel-icon-web">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        </div>
+        <div class="channel-info">
+          <div class="channel-name">Web</div>
+          <div class="channel-handle">surgiman.ec</div>
+        </div>
+        <svg class="channel-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+
+    <div class="contacto-cta-box reveal reveal-delay-2">
+      <h3 class="contacto-cta-title">
+        Consigue tu<br>
+        <span class="gradient-text">simulador hoy.</span>
+      </h3>
+      <p class="contacto-cta-desc">
+        Escríbenos para confirmar stock, precio y envío a tu ciudad. Los simuladores se agotan rápido — no dejes para mañana la habilidad que necesitas el lunes.
+      </p>
+      <a href="https://wa.me/593000000000?text=Hola%2C%20quiero%20un%20simulador%20SURGIMAN.%20¿Tienen%20disponibilidad%3F" target="_blank" rel="noopener" class="btn-primary" style="width: 100%; justify-content: center; font-size: 1rem; padding: 1rem;">
+        Escribir por WhatsApp
+        <svg class="btn-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <p style="font-size: 0.72rem; color: var(--muted); text-align: center; margin-top: 1rem; font-family: var(--mono);">
+        Envío a todo Ecuador · Respuesta en menos de 24h
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-brand">SURGIMAN</div>
+    <div class="footer-tagline">Cirugía · Precisión · Mentalidad</div>
+  </div>
+  <ul class="footer-links">
+    <li><a href="#simuladores">Simuladores</a></li>
+    <li><a href="#cursos">Cursos</a></li>
+    <li><a href="#about">Dr. Manrique</a></li>
+    <li><a href="#contenido">QX en Vivo</a></li>
+    <li><a href="https://www.instagram.com/surgiman.ec/" target="_blank" rel="noopener">Instagram</a></li>
+  </ul>
+  <div class="footer-copy">© 2025 SURGIMAN · surgiman.ec</div>
+</footer>
+
+<script>
+  // Nav hamburger
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+  });
+  document.querySelectorAll('.mobile-nav-link, .mobile-menu .nav-cta').forEach(link => {
+    link.addEventListener('click', () => {
+      hamburger.classList.remove('open');
+      mobileMenu.classList.remove('open');
+    });
+  });
+
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => observer.observe(el));
+
+  // Hero elements: show immediately
+  document.querySelectorAll('#hero .reveal').forEach(el => {
+    el.classList.add('visible');
+  });
+
+  // Nav scroll effect
+  const nav = document.querySelector('nav');
+  window.addEventListener('scroll', () => {
+    nav.style.background = window.scrollY > 60
+      ? 'rgba(13,27,42,0.98)'
+      : 'rgba(13,27,42,0.85)';
+  }, { passive: true });
+
+  // Smooth scroll for anchor links
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function(e) {
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+</script>
+</body>
+</html>
